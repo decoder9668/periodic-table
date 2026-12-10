@@ -22,6 +22,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 dialog{width:min(440px,calc(100% - 28px));border:1px solid #344761;border-radius:20px;background:#101c2d;color:var(--text);padding:22px;box-shadow:0 20px 70px #000b}dialog::backdrop{background:#020611bb;backdrop-filter:blur(5px)}.detail-top{display:flex;align-items:center;gap:16px}.big{width:88px;height:88px;border-radius:16px;display:grid;place-items:center;font-size:40px;font-weight:800;flex:none}.detail-top h2{margin:0;font-size:26px}.detail-top p{margin:5px 0;color:var(--muted)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}.fact{background:#1a2a40;padding:12px;border-radius:11px}.fact small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.fact strong{font-size:14px}.close{margin-top:18px;width:100%;border:0;border-radius:12px;padding:13px;background:#dceaff;color:#101a29;font-weight:700;font-size:15px}
 @media(max-width:600px){.el{min-height:65px}.table{gap:4px}.legend{margin-right:-12px}.sub{font-size:13px}}
 
+
+.app-tabs{max-width:1100px;margin:0 auto 14px;display:flex;gap:8px;padding:5px;background:#111c2d;border:1px solid #26364d;border-radius:13px}
+.app-tab{flex:1;border:0;border-radius:9px;padding:11px 9px;background:transparent;color:#aebed2;font-size:14px;font-weight:700}
+.app-tab.active{background:#dceaff;color:#101a29}
+#compound-builder{display:none;margin:0 auto 14px}
+
 /* Compound builder */
 .builder{max-width:1100px;margin:18px auto;padding:16px;background:#111c2d;border:1px solid #344761;border-radius:16px}
 .builder h2{margin:0 0 6px;font-size:20px}.builder p{color:var(--muted);font-size:13px;margin:0 0 12px}
@@ -41,7 +47,10 @@ dialog{width:min(440px,calc(100% - 28px));border:1px solid #344761;border-radius
 <header><h1>Periodic Table</h1><div class="sub">Explore all 118 elements. Tap any element for its details.</div>
 <div class="controls"><input id="search" type="search" placeholder="Search name, symbol or atomic number…" autocomplete="off"><select id="filter" aria-label="Filter by element family"><option value="all">All families</option><option value="alkali metal">Alkali metals</option><option value="alkaline earth metal">Alkaline earth metals</option><option value="transition metal">Transition metals</option><option value="post-transition metal">Post-transition metals</option><option value="metalloid">Metalloids</option><option value="nonmetal">Other nonmetals</option><option value="halogen">Halogens</option><option value="noble gas">Noble gases</option><option value="lanthanoid">Lanthanoids</option><option value="actinoid">Actinoids</option></select></div>
 <div class="legend"><span class="chip">🟠 Alkali</span><span class="chip">🟡 Alkaline earth</span><span class="chip">🔵 Transition</span><span class="chip">🟢 Nonmetal</span><span class="chip">🟣 Noble gas</span><span class="chip">Other families in table</span></div></header>
-<main><div class="table-wrap"><div class="table" id="table"></div><div class="series-label">Lanthanoids</div><div class="series" id="lanth"></div><div class="series-label">Actinoids</div><div class="series" id="act"></div></div><p class="note">On smaller screens, swipe horizontally to view the full table. Atomic masses are standard values where available; bracketed values indicate the mass number of a representative isotope.</p></main>\n
+<nav class="app-tabs" role="tablist" aria-label="App sections">
+<button class="app-tab active" id="tab-table" type="button" role="tab" aria-selected="true">Periodic Table</button>
+<button class="app-tab" id="tab-compound" type="button" role="tab" aria-selected="false">Compound Builder</button>
+</nav>
 <section class="builder" id="compound-builder">
 <h2>Compound Builder</h2>
 <p>Turn on selection, then tap elements on the table. Adjust how many atoms of each element you want.</p>
@@ -52,6 +61,8 @@ dialog{width:min(440px,calc(100% - 28px));border:1px solid #344761;border-radius
 <div id="builder-selection"><span class="builder-hint">Selection is off. Your normal element details still work.</span></div>
 <div class="builder-result"><div class="builder-hint">FORMULA</div><div class="builder-formula" id="builder-formula">—</div><div class="builder-mass" id="builder-mass">Molar mass: —</div><div class="builder-hint">Calculated from the selected atom counts. This tool does not determine whether a formula is a chemically valid compound.</div></div>
 </section>
+<main><div class="table-wrap"><div class="table" id="table"></div><div class="series-label">Lanthanoids</div><div class="series" id="lanth"></div><div class="series-label">Actinoids</div><div class="series" id="act"></div></div><p class="note">On smaller screens, swipe horizontally to view the full table. Atomic masses are standard values where available; bracketed values indicate the mass number of a representative isotope.</p></main>\n
+
 
 <dialog id="detail"><div class="detail-top"><div class="big" id="d-symbol"></div><div><h2 id="d-name"></h2><p id="d-sub"></p></div></div><div class="facts"><div class="fact"><small>Atomic number</small><strong id="d-num"></strong></div><div class="fact"><small>Atomic mass</small><strong id="d-mass"></strong></div><div class="fact"><small>Element family</small><strong id="d-cat"></strong></div><div class="fact"><small>Symbol</small><strong id="d-sym"></strong></div></div><button class="close" id="close">Close</button></dialog>
 <footer>Periodic Table · Built for iPhone</footer>
@@ -71,6 +82,25 @@ function tile(e){const b=document.createElement('button');b.className='el '+cls(
 elements.forEach(e=>{if(e.n>=57&&e.n<=71){lanth.append(tile(e));return}if(e.n>=89&&e.n<=103){act.append(tile(e));return}const b=tile(e);const p=positions[e.n];if(p){b.style.gridColumn=p[0];b.style.gridRow=p[1]}else{b.classList.add('hidden');b.setAttribute('aria-hidden','true')}table.append(b)});
 
 const builderToggle=document.getElementById('builder-toggle');
+
+// Top navigation tabs: the compound tab keeps the periodic table visible for selecting elements.
+const tabTable=document.getElementById('tab-table');
+const tabCompound=document.getElementById('tab-compound');
+const builderPanel=document.getElementById('compound-builder');
+function setAppTab(which){
+ const compound=which==='compound';
+ builderPanel.style.display=compound?'block':'none';
+ tabTable.classList.toggle('active',!compound);
+ tabCompound.classList.toggle('active',compound);
+ tabTable.setAttribute('aria-selected',String(!compound));
+ tabCompound.setAttribute('aria-selected',String(compound));
+ builderMode=compound;
+ builderToggle.textContent=compound?'Element selection is on':'Start selecting elements';
+ builderToggle.classList.toggle('primary',!compound);
+}
+tabTable.addEventListener('click',()=>setAppTab('table'));
+tabCompound.addEventListener('click',()=>setAppTab('compound'));
+
 const builderSelection=document.getElementById('builder-selection');
 function formulaText(){return elements.filter(e=>builderCounts.has(e.n)).map(e=>e.s+(builderCounts.get(e.n)>1?builderCounts.get(e.n):'')).join('')||'—'}
 function renderBuilder(){
