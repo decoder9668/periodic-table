@@ -1,1 +1,2 @@
-# periodic-table
+Periodic Table
+project for study app
